@@ -10,7 +10,7 @@ url = os.environ["TEST_DATABASE_URL"]
 os.environ["DATABASE_URL"] = url 
 
 from app.db import SessionLocal
-from app.models import Repo, User
+from app.models import Repo, User, Chunk
 
 from app.main import app
 from fastapi.testclient import TestClient
@@ -25,6 +25,7 @@ def apply_migrations():
 def db_session():
     session = SessionLocal()
     try:
+        session.execute(delete(Chunk))
         session.execute(delete(Repo))
         session.execute(delete(User))
         session.commit()
