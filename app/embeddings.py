@@ -6,9 +6,7 @@ class OpenAIEmbedder:
         self.embedding_model = embedding_model
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        client = self.client
         response = self.client.embeddings.create(model=self.embedding_model, input=texts)
-        for item in response.data:
-            return [item.embedding for item in response.data]
+        return [item.embedding for item in response.data]
 
     
