@@ -12,6 +12,7 @@ jobs:
                 POSTGRES_USER: devflow_test_user
                 POSTGRES_PASSWORD: Testuser123
                 POSTGRES_DB: devflow_test
+                OPENAI_API_KEY: not-a-real-key
             ports:
                 - 5432:5432
             options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 5
