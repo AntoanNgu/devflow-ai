@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess
 
 ALLOWED_EXTENSIONS = {".py", ".md", ".txt", ".ini", ".toml", ".yml", ".cfg", ".yaml"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__"}
@@ -32,6 +33,16 @@ def list_files(root: str) -> list[str]:
             continue 
         files.append(str(rel))
     return files
+
+def clone_repo(repo_url: str, requested_ref: str | None, dest: str):
+    url = f"https://{repo_url}"
+    cmd = ["git", "clone", "--depth", "1"] 
+    if requested_ref is not None:
+        cmd += ["--branch", requested_ref]
+    cmd += [url, dest]
+    subprocess.run(cmd, check=True)
+
+
              
 
         
