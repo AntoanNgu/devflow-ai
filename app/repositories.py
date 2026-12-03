@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from app.models import User, Repo
+from app.models import Chunk, User, Repo
 
 class UserRepository:
     def __init__(self, db: Session):
@@ -33,4 +33,19 @@ class RepoRepository:
         self.db.commit()
         self.db.refresh(new_repo)
         return new_repo
+
+    def set_status(self, repo, status, error=None):
+        repo.status = status
+        repo.error = error
+
+class ChunkRepository:
+    def __init__(self, db: Session):
+        self.db = db
+
+    def add_chunks(self, repo_id, chunks, vectors):
+        for chunk, vector in zip(chunks, vectors):
+            chunk_record = Chunk(repo_id=repo_id, file_path=chunk["file_path"], start_line=chunk["start_line"], end_line=chunk["end_line"], content=chunk["content"], embedding=vector)
+            self.db.add(chunk_record)
+
+    
 

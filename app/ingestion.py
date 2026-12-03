@@ -1,5 +1,7 @@
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
+from app.repositories import ChunkRepository, RepoRepository
 
 ALLOWED_EXTENSIONS = {".py", ".md", ".txt", ".ini", ".toml", ".yml", ".cfg", ".yaml"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__"}
@@ -42,6 +44,25 @@ def clone_repo(repo_url: str, requested_ref: str | None, dest: str):
     cmd += [url, dest]
     subprocess.run(cmd, check=True)
 
+def ingest_repo(repo, db, embedder):
+    try:
+        with TemporaryDirectory() as tmp:
+            clone_repo(repo.repo_url, repo.requested_ref, tmp)
+            files = list_files(tmp)
+            all_chunks = []
+            for file_path in files:
+                text = (Path(tmp) / file_path).read_text()
+                all_chunks.extend(chunk_text(file_path, text))
+            texts = [chunk["content"] for chunk in all_chunks]
+            vectors = embedder.embed(texts)
+            ChunkRepository(db).add_chunks(repo.id, all_chunks, vectors)
+            RepoRepository(db).set_status(repo, "complete")
+            db.commit()
+    except Exception as e:
+        db.rollback()
+        RepoRepository(db).set_status(repo, "failed", error=str(e))
+        db.commit()
+            
 
              
 
