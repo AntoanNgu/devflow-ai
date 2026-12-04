@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks
 from app.db import engine, get_db 
 from app.schemas import RegisterRequest, UserResponse, LoginRequest, TokenResponse, RepoResponse, RepoCreate
 from app.repositories import UserRepository, RepoRepository
@@ -12,6 +12,7 @@ from pwdlib import PasswordHash
 from app.config import settings
 from app.dependencies import get_current_user
 from app.models import User
+from app.ingestion import run_ingestion
 
 app = FastAPI(title="devflow-ai")
 
@@ -47,7 +48,9 @@ def get_me(current_user: User = Depends(get_current_user)):
     return current_user
 
 @app.post("/repos", status_code=201, response_model=RepoResponse)
-def create_repo(body: RepoCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return RepoRepository(db).create(current_user.id, body.repo_url, body.requested_ref)
+def create_repo(body: RepoCreate, background_tasks: BackgroundTasks, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    repo = RepoRepository(db).create(current_user.id, body.repo_url, body.requested_ref)
+    background_tasks.add_task(run_ingestion, repo.id)
+    return repo
 
     

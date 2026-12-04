@@ -2,6 +2,11 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 from app.repositories import ChunkRepository, RepoRepository
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from app.config import settings
+from app.embeddings import OpenAIEmbedder
+from app.db import SessionLocal
 
 ALLOWED_EXTENSIONS = {".py", ".md", ".txt", ".ini", ".toml", ".yml", ".cfg", ".yaml"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__"}
@@ -62,7 +67,19 @@ def ingest_repo(repo, db, embedder):
         db.rollback()
         RepoRepository(db).set_status(repo, "failed", error=str(e))
         db.commit()
-            
+
+
+def run_ingestion(repo_id: int):
+    db = SessionLocal()
+    try:
+        repo = RepoRepository(db).get_by_id(repo_id)
+        if repo is None:
+            return
+        embedder = OpenAIEmbedder(api_key=settings.openai_api_key, embedding_model=settings.embedding_model)
+        ingest_repo(repo, db, embedder)
+    finally:
+        db.close()
+
 
              
 

@@ -37,6 +37,12 @@ class RepoRepository:
     def set_status(self, repo, status, error=None):
         repo.status = status
         repo.error = error
+    
+    def get_by_id(self, repo_id: int) -> Repo | None:
+        query = select(Repo).where(Repo.id == repo_id)
+
+        return self.db.scalar(query)
+    
 
 class ChunkRepository:
     def __init__(self, db: Session):
