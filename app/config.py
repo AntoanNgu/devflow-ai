@@ -13,4 +13,6 @@ class Settings(BaseSettings):
     openai_api_key: str 
     embedding_model: str = "text-embedding-3-small"
 
+    chat_model: str = "gpt-5.6-luna"
+
 settings = Settings()
