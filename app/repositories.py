@@ -53,5 +53,10 @@ class ChunkRepository:
             chunk_record = Chunk(repo_id=repo_id, file_path=chunk["file_path"], start_line=chunk["start_line"], end_line=chunk["end_line"], content=chunk["content"], embedding=vector)
             self.db.add(chunk_record)
 
+    def search(self, repo_id: int, query_embedding: list[float], top_k: int = 5) -> list[Chunk]:
+        query = select(Chunk).where(Chunk.repo_id == repo_id).order_by(Chunk.embedding.cosine_distance(query_embedding)).limit(top_k)
+        return self.db.scalars(query).all()
+
+
     
 
