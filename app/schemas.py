@@ -36,6 +36,21 @@ class RepoResponse(BaseModel):
     requested_ref: str | None = None 
     status: str 
 
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+
+class SourceResponse(BaseModel):
+    file_path: str
+    start_line: int
+    end_line: int 
+
+class AskResponse(BaseModel):
+    answer: str
+    sources: list[SourceResponse]
+
+
+
+
 
     
     

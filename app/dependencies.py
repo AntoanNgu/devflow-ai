@@ -7,6 +7,8 @@ from app.config import settings
 from app.db import get_db 
 from app.models import User
 from app.repositories import UserRepository
+from app.embeddings import OpenAIEmbedder
+from app.llm import OpenAIChatClient
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -22,6 +24,14 @@ def get_current_user(credentials: HTTPAuthorizationCredentials | None = Depends(
     if user is None:
         raise HTTPException(status_code=401, detail="Could not validate credentials")
     return user 
+
+def get_embedder() -> OpenAIEmbedder:
+    embedder = OpenAIEmbedder(api_key=settings.openai_api_key, embedding_model=settings.embedding_model)
+    return embedder
+
+def get_llm_client() -> OpenAIChatClient:
+    llm_client = OpenAIChatClient(api_key=settings.openai_api_key, chat_model=settings.chat_model)
+    return llm_client
 
     
 
