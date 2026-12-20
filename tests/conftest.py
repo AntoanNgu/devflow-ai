@@ -15,6 +15,9 @@ from app.models import Repo, User, Chunk
 from app.main import app
 from fastapi.testclient import TestClient
 
+from tests.fakes import FakeEmbedder, FakeLLM
+from app.dependencies import get_embedder, get_llm_client
+
 client = TestClient(app)
 
 @pytest.fixture(scope="session", autouse=True)
@@ -44,6 +47,14 @@ def auth_headers(db_session):
     token = data["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
     return headers 
+
+@pytest.fixture
+def fake_llm():
+    fake_llm = FakeLLM()
+    app.dependency_overrides[get_embedder] = lambda: FakeEmbedder()
+    app.dependency_overrides[get_llm_client] = lambda: fake_llm
+    yield fake_llm
+    app.dependency_overrides.clear()
     
 
 
